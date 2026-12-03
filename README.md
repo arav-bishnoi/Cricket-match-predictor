@@ -190,8 +190,8 @@ Open the repository in VS Code, select the virtual environment as the Python int
 
 - [x] Define project objectives and scope
 - [x] Select primary data source
-- [ ] Dataset collection
-- [ ] Data exploration
+- [x] Dataset collection
+- [x] Data exploration
 - [ ] Data cleaning and preprocessing
 - [ ] Feature engineering
 - [ ] Exploratory data analysis
