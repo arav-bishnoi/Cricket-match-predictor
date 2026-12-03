@@ -157,7 +157,7 @@ The final test dataset will remain separate from model training, hyperparameter 
 
 ### 1. Clone the repository
 
-    git clone https://github.com/YOUR_USERNAME/cricket-match-predictor.git
+    git clone https://github.com/arav-bishnoi/cricket-match-predictor.git
     cd cricket-match-predictor
 
 ### 2. Create a virtual environment
