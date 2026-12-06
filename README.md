@@ -1,4 +1,4 @@
-# CricketPredict ML
+# CricketPredict ML — Probabilistic Forecasting of Cricket Match Outcomes
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Pandas](https://img.shields.io/badge/Pandas-150458?style=for-the-badge&logo=pandas&logoColor=white)
@@ -8,22 +8,24 @@
 
 ## Overview
 
-CricketPredict ML is a machine learning project designed to predict cricket match outcomes using historical match data, team performance, player statistics, venue characteristics, and toss information.
+CricketPredict ML is an independent educational and quantitative research project investigating statistical learning and probabilistic forecasting under uncertainty. Cricket serves as a real-world experimental domain for studying predictive accuracy, calibration, temporal generalization, and model robustness.
 
-The system aims to generate reliable winning probabilities immediately after the toss and before the first ball is bowled.
+The project aims to estimate team winning probabilities immediately after the toss and before the first ball, using only information available at that prediction cutoff. It initially focuses on the Indian Premier League (IPL), with potential expansion to international T20, ODI, and Test cricket.
 
-The project initially focuses on the Indian Premier League (IPL), with plans to expand into international T20, ODI, and Test cricket.
+**Current status:** Match-level data exploration and preprocessing are complete. Data warehouse development, feature engineering, and model experiments are planned next. No predictive performance results are available yet.
 
 ## Objectives
 
-- Maximize predictive accuracy on unseen matches.
+- Improve out-of-sample predictive accuracy and probability quality relative to simple baselines.
 - Generate reliable and well-calibrated winning probabilities.
 - Minimize overfitting and prevent data leakage.
 - Develop meaningful features from historical cricket data.
 - Compare statistical and machine learning algorithms.
 - Evaluate model performance using chronological validation.
 - Test predictions against real-world upcoming cricket matches.
-- Build a scalable and reusable prediction pipeline across cricket formats.
+- Build a reproducible, reusable forecasting pipeline across cricket formats.
+- Investigate Bayesian statistical models, feature contributions, uncertainty, and distribution shifts.
+- Publish a quantitative research report documenting methods, results, and limitations.
 
 ## Project Scope
 
@@ -52,6 +54,27 @@ The project uses JSON-formatted match data containing information such as:
 - Batting and bowling statistics
 - Innings, overs, and deliveries
 
+### Current dataset snapshot
+
+| Property | Value |
+|---|---:|
+| Historical coverage | 2008–2026 |
+| Extracted matches | 1,243 |
+| Decisive matches available for modelling | 1,234 |
+| No-result matches retained separately | 9 |
+| Recovered eliminator winners | 16 |
+| Standardized franchises | 15 |
+| Standardized venues | 37 |
+
+Preprocessing includes date and season normalization, franchise and venue alias consolidation, deterministic city recovery, final-winner reconstruction, consistent team ordering, chronological sorting, and binary target creation. Saved notebook outputs confirm that integrity and export checks passed.
+
+| Generated file | Purpose | Shape |
+|---|---|---|
+| `matches_extracted.csv` | Extracted match metadata | 1,243 × 12 |
+| `matches_cleaned.csv` | Complete cleaned match history | 1,243 × 17 |
+| `matches_model.csv` | Decisive matches with binary labels | 1,234 × 18 |
+| `matches_no_result.csv` | Separately retained no-result matches | 9 × 17 |
+
 Historical ball-by-ball information will be used to construct predictive features for subsequent matches.
 
 Raw datasets are not included in this repository and can be downloaded from the official source.
@@ -67,6 +90,7 @@ Raw datasets are not included in this repository and can be downloaded from the 
 - Toss winner
 - Toss decision
 - Home advantage
+- Host country and neutral-venue indicators
 
 ### Historical Team Features
 
@@ -87,7 +111,7 @@ Raw datasets are not included in this repository and can be downloaded from the 
 - Opposition-specific performance
 - Player performance at specific venues
 
-All predictive features must be constructed exclusively from information available at the prediction cutoff.
+All predictive features must be constructed exclusively from information available at the prediction cutoff. Until reliable match timestamps are available, historical aggregates will use only matches from strictly earlier dates. Current-match outcomes and delivery statistics are excluded from the feature set.
 
 ## Machine Learning Approach
 
@@ -95,10 +119,17 @@ The project will experiment with multiple statistical and machine learning algor
 
 ### Baseline Models
 
-- Random probability baseline
+- Constant 50% probability baseline
 - Historical win-rate predictor
 - Elo rating system
 - Logistic Regression
+
+### Bayesian Statistical Models (Planned)
+
+- Bayesian Bradley–Terry or hierarchical logistic models for relative team strength.
+- Partial pooling and uncertainty estimates for teams with limited historical observations.
+- Sequential or time-varying strength estimates, subject to empirical validation.
+- Posterior predictive checks and comparisons with non-Bayesian baselines.
 
 ### Advanced Models
 
@@ -129,29 +160,45 @@ The following metrics will be used to evaluate model performance:
 
 The project will use chronological dataset splitting and walk-forward validation to simulate real-world prediction conditions.
 
-The final test dataset will remain separate from model training, hyperparameter tuning, and probability calibration.
+The final test dataset will remain separate from model training, hyperparameter tuning, and probability calibration. Log loss is the proposed primary selection metric, with Brier score and accuracy as complementary measures. The initial binary model estimates win probabilities conditional on a decisive outcome; it does not forecast abandonment.
+
+### Probability Calibration and Statistical Validation (Planned)
+
+- Compare uncalibrated probabilities with Platt (sigmoid) scaling and isotonic regression, fitted on temporally separate calibration data.
+- Evaluate reliability diagrams, log loss, and Brier score before and after calibration.
+- Conduct feature-group ablation studies using identical temporal evaluation splits.
+- Estimate bootstrap confidence intervals and paired differences between models, accounting for temporal dependence where feasible.
+- Examine performance across seasons, venues, and overseas tournaments, and test sensitivity to historical windows, rating assumptions, and hyperparameters.
+- Report negative results and limitations alongside improvements; avoid selecting models using final test outcomes.
+
+## Reproducible Research and Engineering (Planned)
+
+The notebook-based workflow will gradually transition into reusable Python modules and a reproducible end-to-end system. Planned components include DuckDB and SQL for structured match and delivery data, pytest for validation and leakage checks, MLflow for experiment tracking, FastAPI for research inference, Docker for reproducible environments, and GitHub Actions for automated checks, where appropriate.
+
+A quantitative research report will document the dataset, modelling assumptions, validation protocol, experiment comparisons, calibration, robustness, and limitations.
 
 ## Project Structure
 
-    cricket-match-predictor/
-    ├── data/
-    │   ├── raw/
-    │   └── processed/
-    ├── notebooks/
-    │   ├── 01_data_exploration.ipynb
-    │   ├── 02_data_preprocessing.ipynb
-    │   ├── 03_feature_engineering.ipynb
-    │   ├── 04_exploratory_analysis.ipynb
-    │   ├── 05_baseline_model.ipynb
-    │   ├── 06_advanced_models.ipynb
-    │   ├── 07_model_optimization.ipynb
-    │   └── 08_model_evaluation.ipynb
-    ├── src/
-    ├── models/
-    ├── predictions/
-    ├── .gitignore
-    ├── requirements.txt
-    └── README.md
+Current core structure (generated datasets are local artifacts):
+
+```text
+cricket-match-predictor/
+├── data/
+│   ├── raw/
+│   │   └── ipl/
+│   └── processed/
+├── notebooks/
+│   ├── 01_data_exploration.ipynb
+│   └── 02_data_preprocessing.ipynb
+├── src/
+├── models/
+├── .gitignore
+├── requirements.txt
+├── LICENSE
+└── README.md
+```
+
+Additional pipeline modules, tests, configurations, experiment artifacts, and research reports will be introduced as development progresses.
 
 ## Installation
 
@@ -180,7 +227,7 @@ Windows:
 
 ### 5. Download the dataset
 
-Download the IPL JSON dataset from Cricsheet and extract it into the `data/raw/` directory.
+Download the IPL JSON dataset from Cricsheet and extract it into the `data/raw/ipl/` directory.
 
 ### 6. Start development
 
@@ -188,22 +235,23 @@ Open the repository in VS Code, select the virtual environment as the Python int
 
 ## Development Roadmap
 
-- [x] Define project objectives and scope
-- [x] Select primary data source
-- [x] Dataset collection
-- [x] Data exploration
-- [ ] Data cleaning and preprocessing
-- [ ] Feature engineering
-- [ ] Exploratory data analysis
-- [ ] Baseline model development
-- [ ] Advanced model development
-- [ ] Hyperparameter optimization
-- [ ] Probability calibration
-- [ ] Final model evaluation
-- [ ] Historical match simulation
-- [ ] Real-world match prediction
-- [ ] Prediction interface development
-- [ ] International cricket expansion
+- [x] Phase 1 — Dataset collection and exploration
+- [x] Phase 2 — Data cleaning and preprocessing
+- [ ] Phase 3 — Data warehouse and extraction pipeline
+- [ ] Phase 4 — Exploratory statistical analysis
+- [ ] Phase 5 — Advanced feature engineering
+- [ ] Phase 6 — Statistical baseline models
+- [ ] Phase 7 — Bayesian statistical modelling
+- [ ] Phase 8 — Advanced machine learning
+- [ ] Phase 9 — Hyperparameter optimization
+- [ ] Phase 10 — Feature ablation studies
+- [ ] Phase 11 — Probability calibration
+- [ ] Phase 12 — Statistical model comparisons
+- [ ] Phase 13 — Robustness and sensitivity analysis
+- [ ] Phase 14 — Final model selection and held-out evaluation
+- [ ] Phase 15 — Production engineering
+- [ ] Phase 16 — Quantitative research report
+- [ ] Phase 17 — Real-world forecasting
 
 ## Future Expansion
 
@@ -220,17 +268,17 @@ Open the repository in VS Code, select the virtual environment as the Python int
 
 Once the initial model is developed and evaluated, predictions will be generated for upcoming cricket matches immediately after the toss.
 
-Predictions will be recorded before the match begins and subsequently compared against actual outcomes.
+Predictions will be recorded before the match begins and subsequently compared against actual outcomes. Forecasts will be timestamped and retained without retrospective editing to support prospective evaluation.
 
 This will allow the system to be evaluated under genuine real-world conditions.
 
 ## Results
 
-Model development is currently in progress. Performance metrics, experiment comparisons, calibration results, and real-world prediction records will be published as development progresses.
+Data preparation is complete; model development and evaluation have not yet begun. Performance metrics, experiment comparisons, calibration results, and real-world prediction records will be published as development progresses.
 
-## Disclaimer
+## Research Purpose and Disclaimer
 
-This project is developed for educational, research, and experimental purposes. Cricket outcomes are inherently uncertain, and model predictions do not guarantee actual match results. This project is not intended for betting or gambling purposes.
+This project is developed solely for educational, scientific research, and experimental purposes. Cricket is used as a domain for studying statistical learning, probabilistic forecasting, and uncertainty. The project is not designed or intended for gambling, sports betting, or wagering. Cricket outcomes are inherently uncertain, and experimental forecasts do not guarantee actual results.
 
 ## Acknowledgements
 
@@ -240,4 +288,4 @@ This project is developed for educational, research, and experimental purposes. 
 
 ---
 
-**Project Status:** Under Development
+**Project Status:** Under Development — Phase 2 complete; Phase 3 next.
